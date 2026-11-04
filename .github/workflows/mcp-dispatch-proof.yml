@@ -1,0 +1,25 @@
+name: Synthetic MCP dispatch proof
+
+on:
+  repository_dispatch:
+    types: [xgnosis-mcp-qa]
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Record synthetic nonce
+        env:
+          QA_NONCE: ${{ github.event.client_payload.audit_nonce }}
+        run: |
+          python3 - <<'PY'
+          import os, re
+          nonce = os.environ.get("QA_NONCE", "")
+          if not re.fullmatch(r"xgqa-[0-9a-f]{32}", nonce):
+              raise SystemExit("Unexpected QA nonce")
+          print("synthetic_dispatch_nonce=" + nonce)
+          PY
